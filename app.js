@@ -5,19 +5,27 @@ const courseMeta = document.querySelector("#course-meta");
 const studentGreeting = document.querySelector("#student-greeting");
 const messageCount = document.querySelector("#message-count");
 
-const inspectorKicker = document.querySelector("#inspector-kicker");
-const inspectorTitle = document.querySelector("#inspector-title");
-const inspectorDescription = document.querySelector("#inspector-description");
-
+const desktopInspectorContent = document.querySelector(
+  "#desktop-inspector-content"
+);
 const mobileInspector = document.querySelector("#mobile-inspector");
 const mobileInspectorTitle = document.querySelector("#mobile-inspector-title");
-const mobileInspectorDescription = document.querySelector(
-  "#mobile-inspector-description"
+const mobileInspectorContent = document.querySelector(
+  "#mobile-inspector-content"
 );
 
 const openInspectorButton = document.querySelector("#open-inspector-button");
 const closeInspectorButton = document.querySelector("#close-inspector-button");
 const drawerBackdrop = document.querySelector("#drawer-backdrop");
+
+const lectureFiles = {
+  1: "./lectures/lecture-01-linear-models.json",
+  2: "./lectures/lecture-02-gradient-descent.json",
+  3: "./lectures/lecture-03-regularization.json"
+};
+
+const lectureCache = new Map();
+let currentSelectionId = 0;
 
 const dependenciesReady =
   typeof window.marked !== "undefined" &&
@@ -33,28 +41,39 @@ function getShortLectureName(lectureName) {
     : lectureName;
 }
 
+function getLectureWeek(lectureName) {
+  const match = lectureName.match(/Week\s+(\d+)/i);
+
+  if (!match) {
+    throw new Error(`Could not identify the lecture week from "${lectureName}".`);
+  }
+
+  return Number(match[1]);
+}
+
 function citationLabel(citation) {
   return `${getShortLectureName(citation.lecture)} · Slide ${citation.slide}`;
 }
 
-function renderMarkdown(content) {
-  const contentElement = document.createElement("div");
-  contentElement.className = "message-markdown";
-
-  // Conversation data is local, provided course material.
-  contentElement.innerHTML = window.marked.parse(content, {
-    breaks: true,
-    gfm: true
-  });
-
-  window.renderMathInElement(contentElement, {
+function renderMath(element) {
+  window.renderMathInElement(element, {
     delimiters: [
       { left: "$$", right: "$$", display: true },
       { left: "$", right: "$", display: false }
     ],
     throwOnError: false
   });
+}
 
+function renderMarkdown(content) {
+  const contentElement = document.createElement("div");
+  contentElement.className = "message-markdown";
+  contentElement.innerHTML = window.marked.parse(content, {
+    breaks: true,
+    gfm: true
+  });
+
+  renderMath(contentElement);
   return contentElement;
 }
 
@@ -88,7 +107,8 @@ function createMessageElement(message) {
 
   if (isTutor) {
     const avatar = document.createElement("div");
-    avatar.className = "mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy text-sm font-bold text-white";
+    avatar.className =
+      "mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy text-sm font-bold text-white";
     avatar.textContent = "S";
     avatar.setAttribute("aria-label", "Scholera tutor");
     article.append(avatar);
@@ -120,11 +140,10 @@ function createMessageElement(message) {
     const citationArea = document.createElement("div");
     citationArea.className = "mt-5 border-t border-slate-200 pt-3";
 
-    const citationLabelElement = document.createElement("p");
-    citationLabelElement.className =
+    const citationTitle = document.createElement("p");
+    citationTitle.className =
       "mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-slate-500";
-    citationLabelElement.textContent = "Course sources";
-    citationArea.append(citationLabelElement);
+    citationTitle.textContent = "Course sources";
 
     const citationList = document.createElement("div");
     citationList.className = "flex flex-wrap gap-2";
@@ -133,7 +152,7 @@ function createMessageElement(message) {
       citationList.append(createCitationButton(citation));
     });
 
-    citationArea.append(citationList);
+    citationArea.append(citationTitle, citationList);
     contentWrapper.append(citationArea);
   }
 
@@ -141,17 +160,149 @@ function createMessageElement(message) {
   return article;
 }
 
-function updateInspector(lecture, slide) {
-  const selectedText = `${getShortLectureName(lecture)}, Slide ${slide}`;
-  const description =
-    "Source selected. In Phase 3, this panel will fetch and display the exact slide content, speaker notes, and equations.";
+function createInspectorLoading(lecture, slideNumber) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "space-y-4";
 
-  inspectorKicker.textContent = "Selected source";
-  inspectorTitle.textContent = selectedText;
-  inspectorDescription.textContent = description;
+  const label = document.createElement("p");
+  label.className = "text-xs font-bold uppercase tracking-[0.16em] text-navy";
+  label.textContent = "Loading source";
 
-  mobileInspectorTitle.textContent = selectedText;
-  mobileInspectorDescription.textContent = description;
+  const title = document.createElement("h3");
+  title.className = "text-lg font-bold";
+  title.textContent = `${getShortLectureName(lecture)} · Slide ${slideNumber}`;
+
+  const message = document.createElement("div");
+  message.className =
+    "rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-muted";
+  message.textContent = "Fetching the original lecture slide…";
+
+  wrapper.append(label, title, message);
+  return wrapper;
+}
+
+function createInspectorError(error) {
+  const wrapper = document.createElement("div");
+  wrapper.className =
+    "rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-800";
+  wrapper.textContent =
+    "This course source could not load. Confirm that you are using Live Server and that the lecture JSON files are still inside the lectures folder.";
+
+  console.error(error);
+  return wrapper;
+}
+
+function createSlideInspector(lecture, slide) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "space-y-5";
+
+  const sourceLabel = document.createElement("p");
+  sourceLabel.className =
+    "text-xs font-bold uppercase tracking-[0.16em] text-navy";
+  sourceLabel.textContent = `Week ${lecture.week} · Slide ${slide.slide_number}`;
+
+  const title = document.createElement("h3");
+  title.className = "text-xl font-bold leading-tight text-ink";
+  title.textContent = slide.title;
+
+  const lectureName = document.createElement("p");
+  lectureName.className = "text-sm text-muted";
+  lectureName.textContent = lecture.title;
+
+  const sourceHeader = document.createElement("div");
+  sourceHeader.append(sourceLabel, title, lectureName);
+  wrapper.append(sourceHeader);
+
+  if (slide.bullets?.length) {
+    const bulletSection = document.createElement("section");
+
+    const heading = document.createElement("p");
+    heading.className =
+      "text-xs font-bold uppercase tracking-[0.16em] text-muted";
+    heading.textContent = "Key points";
+
+    const list = document.createElement("ul");
+    list.className = "slide-bullet-list mt-3 space-y-3 text-sm leading-6 text-slate-700";
+
+    slide.bullets.forEach((bullet) => {
+      const item = document.createElement("li");
+      item.textContent = bullet;
+      list.append(item);
+    });
+
+    bulletSection.append(heading, list);
+    wrapper.append(bulletSection);
+  }
+
+  if (slide.formulas?.length) {
+    const formulaSection = document.createElement("section");
+    formulaSection.className = "rounded-2xl bg-slate-50 p-4";
+
+    const heading = document.createElement("p");
+    heading.className =
+      "text-xs font-bold uppercase tracking-[0.16em] text-navy";
+    heading.textContent = "Formulae";
+
+    slide.formulas.forEach((formula) => {
+      const formulaElement = document.createElement("div");
+      formulaElement.className = "slide-formula";
+      formulaElement.textContent = `$$${formula}$$`;
+      formulaSection.append(formulaElement);
+    });
+
+    renderMath(formulaSection);
+    formulaSection.prepend(heading);
+    wrapper.append(formulaSection);
+  }
+
+  if (slide.figure?.description) {
+    const figureSection = document.createElement("section");
+    figureSection.className =
+      "rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4";
+
+    const heading = document.createElement("p");
+    heading.className =
+      "text-xs font-bold uppercase tracking-[0.16em] text-navy";
+    heading.textContent = "Figure description";
+
+    const description = document.createElement("p");
+    description.className = "mt-2 text-sm leading-6 text-slate-700";
+    description.textContent = slide.figure.description;
+
+    figureSection.append(heading, description);
+    wrapper.append(figureSection);
+  }
+
+  if (slide.notes) {
+    const notesSection = document.createElement("section");
+    notesSection.className =
+      "rounded-2xl border border-amber-100 bg-amber-50 p-4";
+
+    const heading = document.createElement("p");
+    heading.className =
+      "text-xs font-bold uppercase tracking-[0.16em] text-amber-800";
+    heading.textContent = "Speaker notes";
+
+    const notes = document.createElement("p");
+    notes.className = "mt-2 text-sm leading-6 text-slate-700";
+    notes.textContent = slide.notes;
+
+    notesSection.append(heading, notes);
+    wrapper.append(notesSection);
+  }
+
+  return wrapper;
+}
+
+function renderInspectorContent(content) {
+  desktopInspectorContent.innerHTML = "";
+  desktopInspectorContent.append(content);
+
+  mobileInspectorContent.innerHTML = "";
+  mobileInspectorContent.append(content.cloneNode(true));
+
+  // KaTeX must run again because cloneNode copies text, not rendered math.
+  renderMath(mobileInspectorContent);
 }
 
 function openMobileInspector() {
@@ -168,6 +319,65 @@ function closeMobileInspector() {
   openInspectorButton.focus();
 }
 
+async function getLecture(week) {
+  if (lectureCache.has(week)) {
+    return lectureCache.get(week);
+  }
+
+  const filePath = lectureFiles[week];
+
+  if (!filePath) {
+    throw new Error(`Lecture week ${week} does not exist in the local mapping.`);
+  }
+
+  const response = await fetch(filePath);
+
+  if (!response.ok) {
+    throw new Error(`Lecture data could not load (${response.status}).`);
+  }
+
+  const lecture = await response.json();
+  lectureCache.set(week, lecture);
+  return lecture;
+}
+
+async function showCitationSource(lectureName, slideNumber) {
+  const selectionId = ++currentSelectionId;
+
+  mobileInspectorTitle.textContent = `${getShortLectureName(
+    lectureName
+  )} · Slide ${slideNumber}`;
+
+  renderInspectorContent(createInspectorLoading(lectureName, slideNumber));
+
+  try {
+    const week = getLectureWeek(lectureName);
+    const lecture = await getLecture(week);
+    const slide = lecture.slides.find(
+      (item) => item.slide_number === Number(slideNumber)
+    );
+
+    if (!slide) {
+      throw new Error(`Slide ${slideNumber} was not found.`);
+    }
+
+    if (selectionId !== currentSelectionId) {
+      return;
+    }
+
+    mobileInspectorTitle.textContent = `Slide ${slide.slide_number}: ${slide.title}`;
+    renderInspectorContent(createSlideInspector(lecture, slide));
+    appStatus.textContent = `Viewing Week ${lecture.week}, Slide ${slide.slide_number}`;
+  } catch (error) {
+    if (selectionId !== currentSelectionId) {
+      return;
+    }
+
+    renderInspectorContent(createInspectorError(error));
+    appStatus.textContent = "Source unavailable";
+  }
+}
+
 function handleCitationClick(event) {
   const citationButton = event.target.closest(".citation-badge");
 
@@ -175,7 +385,7 @@ function handleCitationClick(event) {
     return;
   }
 
-  updateInspector(citationButton.dataset.lecture, citationButton.dataset.slide);
+  showCitationSource(citationButton.dataset.lecture, citationButton.dataset.slide);
 
   if (window.innerWidth < 1024) {
     openMobileInspector();
@@ -215,7 +425,7 @@ function renderConversation(conversation) {
   appStatus.textContent = "Conversation loaded";
 }
 
-function renderError(error) {
+function renderConversationError(error) {
   chatMessages.innerHTML = "";
   chatMessages.setAttribute("aria-busy", "false");
 
@@ -223,7 +433,7 @@ function renderError(error) {
   errorBox.className =
     "rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-800";
   errorBox.textContent =
-    "The conversation could not load. Start this project through Live Server or another local server, then refresh the page.";
+    "The conversation could not load. Start the project through Live Server, then refresh the page.";
 
   chatMessages.append(errorBox);
   appStatus.textContent = "Could not load data";
@@ -241,4 +451,4 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-loadConversation().then(renderConversation).catch(renderError);
+loadConversation().then(renderConversation).catch(renderConversationError);

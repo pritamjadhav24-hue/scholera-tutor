@@ -34,6 +34,16 @@ button:disabled {
   overflow-y: auto;
 }
 
+.inspector-scroll {
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+}
+
+.mobile-inspector-scroll {
+  max-height: calc(88vh - 112px);
+  overflow-y: auto;
+}
+
 .message-card {
   max-width: min(720px, calc(100% - 48px));
   border-radius: 1.25rem;
@@ -111,11 +121,11 @@ button:disabled {
 
 .message-markdown table {
   width: 100%;
-  overflow: hidden;
   border: 1px solid #dbe3ef;
   border-radius: 0.75rem;
   border-spacing: 0;
   font-size: 0.85rem;
+  overflow: hidden;
 }
 
 .message-markdown th,
@@ -136,7 +146,8 @@ button:disabled {
   border-bottom: 0;
 }
 
-.message-markdown .katex-display {
+.message-markdown .katex-display,
+.slide-formula .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.4rem 0;
@@ -163,10 +174,16 @@ button:disabled {
   transform: translateY(-1px);
 }
 
-.citation-badge:focus-visible,
-:focus-visible {
-  outline: 3px solid #7c9cff;
-  outline-offset: 3px;
+.slide-bullet-list {
+  padding-left: 1.25rem;
+}
+
+.slide-bullet-list li::marker {
+  color: #536fad;
+}
+
+.slide-formula + .slide-formula {
+  margin-top: 0.5rem;
 }
 
 .drawer-panel {
@@ -181,6 +198,12 @@ button:disabled {
   to {
     transform: translateY(0);
   }
+}
+
+.citation-badge:focus-visible,
+:focus-visible {
+  outline: 3px solid #7c9cff;
+  outline-offset: 3px;
 }
 
 @media (max-width: 767px) {
