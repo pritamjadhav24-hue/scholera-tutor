@@ -17,7 +17,188 @@ textarea {
   font: inherit;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.drawer-open {
+  overflow: hidden;
+}
+
+.chat-scroll {
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+}
+
+.message-card {
+  max-width: min(720px, calc(100% - 48px));
+  border-radius: 1.25rem;
+  padding: 1rem 1.125rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.tutor-message {
+  border: 1px solid rgb(226 232 240);
+  background: white;
+}
+
+.student-message {
+  border: 1px solid #dce6ff;
+  background: #edf3ff;
+}
+
+.message-markdown {
+  color: #334155;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.message-markdown > :first-child {
+  margin-top: 0;
+}
+
+.message-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.message-markdown p,
+.message-markdown ul,
+.message-markdown ol,
+.message-markdown pre,
+.message-markdown table {
+  margin: 0.875rem 0;
+}
+
+.message-markdown ul,
+.message-markdown ol {
+  padding-left: 1.4rem;
+}
+
+.message-markdown li + li {
+  margin-top: 0.25rem;
+}
+
+.message-markdown strong {
+  color: #172033;
+}
+
+.message-markdown code {
+  border-radius: 0.3rem;
+  background: #eef2f7;
+  padding: 0.12rem 0.32rem;
+  color: #243b6b;
+  font-size: 0.86em;
+}
+
+.message-markdown pre {
+  overflow-x: auto;
+  border-radius: 0.875rem;
+  background: #172033;
+  padding: 1rem;
+}
+
+.message-markdown pre code {
+  padding: 0;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.message-markdown table {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #dbe3ef;
+  border-radius: 0.75rem;
+  border-spacing: 0;
+  font-size: 0.85rem;
+}
+
+.message-markdown th,
+.message-markdown td {
+  border-bottom: 1px solid #dbe3ef;
+  padding: 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.message-markdown th {
+  background: #f8fafc;
+  color: #172033;
+  font-weight: 700;
+}
+
+.message-markdown tr:last-child td {
+  border-bottom: 0;
+}
+
+.message-markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 0;
+}
+
+.citation-badge {
+  border: 1px solid #cdd9f3;
+  border-radius: 9999px;
+  background: #f4f7ff;
+  padding: 0.35rem 0.65rem;
+  color: #35558f;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.citation-badge:hover {
+  border-color: #8da6d5;
+  background: #e8efff;
+  transform: translateY(-1px);
+}
+
+.citation-badge:focus-visible,
 :focus-visible {
   outline: 3px solid #7c9cff;
   outline-offset: 3px;
+}
+
+.drawer-panel {
+  animation: slide-up 180ms ease-out;
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .chat-scroll {
+    max-height: none;
+  }
+
+  .message-card {
+    max-width: calc(100% - 26px);
+  }
+
+  .message-markdown {
+    font-size: 0.9rem;
+  }
+
+  .message-markdown th,
+  .message-markdown td {
+    min-width: 105px;
+    padding: 0.5rem;
+  }
 }
