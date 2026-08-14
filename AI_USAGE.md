@@ -1,16 +1,56 @@
+
+### `AI_USAGE.md`
+
+```md
 # AI Usage Reflection
 
-AI was used as a technical mentor and implementation assistant during this take-home project.
+## Overview
 
-## How AI helped
+AI was used as a technical mentor and implementation assistant while building The Revision Canvas for the Scholera Front-End Developer Internship take-home assignment.
 
-- Broke the assignment into clear implementation phases.
-- Suggested a browser-only architecture using HTML, CSS, ES modules, local JSON files, and CDN libraries.
-- Helped draft UI structure, accessibility considerations, and testing steps.
-- Helped explain implementation decisions and identify edge cases for streaming, citations, mobile behaviour, and error states.
+The project was intentionally implemented using only HTML, CSS, Vanilla JavaScript, standard browser ES modules, CDN libraries, and local JSON files.
 
-## My responsibility
+## How AI was used
 
-I reviewed the generated suggestions, chose the final implementation approach, integrated the code, tested the application locally, and verified that the functionality matched the assignment requirements.
+AI assistance was used to:
 
-I understand the code submitted and can explain the purpose of the application's structure, rendering logic, citation interactions, and streaming state management.
+- Break the assignment into six manageable implementation phases.
+- Suggest a browser-only architecture without React, Vue, TypeScript, bundlers, or backend services.
+- Explain how to structure the dual-pane tutor interface.
+- Help draft HTML, CSS, and JavaScript patterns for:
+  - Markdown and KaTeX rendering
+  - Citation buttons
+  - Local JSON fetching
+  - Slide inspector state
+  - Mobile bottom-sheet behaviour
+  - Character-by-character streaming
+  - Cancellation and retry states
+  - Exam Eve summary mode
+- Suggest testing scenarios and documentation structure.
+- Review likely edge cases, including slow responses, dropped streams, empty conversations, and citation mapping.
+
+## My contribution and responsibility
+
+I was responsible for:
+
+- Understanding the assignment requirements and choosing the final scope.
+- Creating and organizing the local project files.
+- Copying, integrating, and reviewing the implementation.
+- Running the application locally.
+- Testing the desktop and mobile layouts.
+- Testing source citations, lecture-slide loading, streaming, cancellation, errors, and Exam Eve Mode.
+- Reviewing the documentation and ensuring it reflects the actual implementation.
+
+I understand the application structure and can explain:
+
+- Why the app uses a local server.
+- How ES module imports are used.
+- How citation text maps to lecture JSON files.
+- How KaTeX and Marked.js are used.
+- How the AbortController supports Stop Generating.
+- Why `mock-stream.mjs` is useful for deterministic UI testing.
+- The project limitations, including that tutor responses are local mock data rather than a live AI service.
+
+## Integrity statement
+
+AI assistance accelerated planning, technical explanation, and drafting. The final project still required my own review, implementation decisions, testing, and understanding. I have not represented mock streaming as a real AI API or hidden the use of AI assistance.
