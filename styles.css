@@ -45,6 +45,43 @@ button:disabled {
   overflow-y: auto;
 }
 
+.preset-switcher {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid #dbe3ef;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+.preset-button {
+  padding: 0.45rem 0.65rem;
+  background: transparent;
+  color: #667085;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.preset-button.is-active {
+  background: #243b6b;
+  color: white;
+}
+
+.exam-eve-button {
+  border: 1px solid #d8caff;
+  border-radius: 0.75rem;
+  background: #f7f4ff;
+  padding: 0.45rem 0.65rem;
+  color: #5b3d9d;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.exam-eve-button.is-active {
+  border-color: #5b3d9d;
+  background: #5b3d9d;
+  color: white;
+}
+
 .message-card {
   max-width: min(720px, calc(100% - 48px));
   border-radius: 1.25rem;
@@ -148,7 +185,7 @@ button:disabled {
 }
 
 .message-markdown .katex-display,
-.slide-formula .katex-display {
+.exam-formulas .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.4rem 0;
@@ -182,6 +219,22 @@ button:disabled {
   animation: pulse 1s ease-in-out infinite;
 }
 
+.pin-button {
+  border: 1px solid #d9e0ea;
+  border-radius: 9999px;
+  background: white;
+  padding: 0.25rem 0.55rem;
+  color: #667085;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.pin-button.is-pinned {
+  border-color: #b89af8;
+  background: #f2ecff;
+  color: #6941c6;
+}
+
 .citation-badge {
   border: 1px solid #cdd9f3;
   border-radius: 9999px;
@@ -191,16 +244,26 @@ button:disabled {
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.2;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    transform 150ms ease;
 }
 
 .citation-badge:hover {
   border-color: #8da6d5;
   background: #e8efff;
-  transform: translateY(-1px);
+}
+
+.exam-card {
+  border: 1px solid #e4def8;
+  border-radius: 1.25rem;
+  background: white;
+  padding: 1.15rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.exam-formulas {
+  margin-top: 1rem;
+  border-radius: 0.875rem;
+  background: #f8fafc;
+  padding: 0.75rem;
 }
 
 .slide-bullet-list {
@@ -209,10 +272,6 @@ button:disabled {
 
 .slide-bullet-list li::marker {
   color: #536fad;
-}
-
-.slide-formula + .slide-formula {
-  margin-top: 0.5rem;
 }
 
 .drawer-panel {
@@ -242,7 +301,6 @@ button:disabled {
   }
 }
 
-.citation-badge:focus-visible,
 :focus-visible {
   outline: 3px solid #7c9cff;
   outline-offset: 3px;
